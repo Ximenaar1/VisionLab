@@ -14,13 +14,25 @@ const IA = (() => {
     return typeof tf !== 'undefined' && typeof mobilenet !== 'undefined';
   }
 
+  /** Usa la CPU si el GPU del dispositivo no calcula con suficiente precisión
+   *  (algunos Android) o si la liga trae ?motor=cpu. */
+  async function elegirMotor() {
+    await tf.ready();
+    const forzarCPU = new URLSearchParams(location.search).get('motor') === 'cpu';
+    const gpuSinPrecision = tf.getBackend() === 'webgl' && !tf.env().getBool('WEBGL_RENDER_FLOAT32_CAPABLE');
+    if (forzarCPU || gpuSinPrecision) {
+      await tf.setBackend('cpu');
+      await tf.ready();
+    }
+  }
+
   /** Carga el modelo una sola vez y reutiliza la promesa. */
   function cargar() {
     if (modelo) return Promise.resolve(modelo);
     if (promesa) return promesa;
     if (!disponible()) return Promise.reject(new Error('Sin librerías de TensorFlow.js'));
     const t0 = performance.now();
-    promesa = mobilenet.load({ version: 2, alpha: 1.0 }).then((m) => {
+    promesa = elegirMotor().then(() => mobilenet.load({ version: 2, alpha: 1.0 })).then((m) => {
       modelo = m;
       console.info(`[VisiónLab] MobileNet cargado en ${((performance.now() - t0) / 1000).toFixed(1)} s (${tf.getBackend()})`);
       return m;
