@@ -1,9 +1,9 @@
 /*
- * VisiónLab v1.0.0 — motor de la aplicación
+ * VisiónLab v1.1.0 — motor de la aplicación
  * Pantallas: bienvenida → perfil → examen inicial → camino de unidades → lecciones → examen final → resultados
  * Extras: diccionario, logros, perfil, voz de Pixi, sonidos, confeti, modo docente.
  */
-const VERSION = 'v1.0.1';
+const VERSION = 'v1.1.0';
 const CLAVE_GUARDADO = 'visionlab_progreso_v1';
 const app = document.getElementById('app');
 const nav = document.getElementById('nav');
